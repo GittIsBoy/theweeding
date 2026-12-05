@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Generator Link Undangan — Umu &amp; Romdon</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #0b182e;
+      --card: #14284a;
+      --gold: #dfc065;
+      --gold-soft: #f3d98b;
+      --cream: #f6f1e6;
+      --muted: #cbd5e1;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at top, #16305a 0%, var(--navy) 75%);
+      color: var(--cream);
+      font-family: "Plus Jakarta Sans", sans-serif;
+      min-height: 100dvh;
+      padding: 2rem 1rem 4rem;
+    }
+    .wrap {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    h1 {
+      font-family: "Cormorant Garamond", serif;
+      font-size: 2rem;
+      color: var(--gold-soft);
+      margin-bottom: 0.4rem;
+      text-align: center;
+    }
+    .subtitle {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 1.75rem;
+    }
+    .card {
+      background: rgba(20, 40, 74, 0.85);
+      border: 1px solid rgba(223, 192, 101, 0.32);
+      border-radius: 18px;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--gold-soft);
+      margin-bottom: 0.4rem;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 0.75rem 0.9rem;
+      border-radius: 10px;
+      border: 1px solid rgba(223, 192, 101, 0.3);
+      background: rgba(8, 18, 36, 0.72);
+      color: var(--cream);
+      font-family: inherit;
+      font-size: 0.92rem;
+      margin-bottom: 1rem;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.72rem 1.25rem;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.88rem;
+      color: #0b182e;
+      background: linear-gradient(135deg, #faf0c8, #dfc065);
+    }
+    .btn-outline {
+      background: rgba(223, 192, 101, 0.1);
+      color: var(--gold-soft);
+      border: 1px solid rgba(223, 192, 101, 0.45);
+      text-decoration: none;
+    }
+    .result-item {
+      padding: 1rem;
+      border-radius: 12px;
+      background: rgba(8, 18, 36, 0.6);
+      border: 1px solid rgba(223, 192, 101, 0.22);
+      margin-top: 0.85rem;
+    }
+    .result-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.45rem;
+    }
+    .result-url {
+      font-size: 0.86rem;
+      color: var(--gold-soft);
+      word-break: break-all;
+      margin-bottom: 0.75rem;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .status {
+      font-size: 0.85rem;
+      color: var(--gold-soft);
+      margin-top: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Generator Link Undangan</h1>
+    <p class="subtitle">Buat link khusus per nama tamu untuk Umu Huzaemah &amp; M. Romdon Ismail</p>
+
+    <div class="card">
+      <label for="base-url">Domain Website Anda</label>
+      <input type="url" id="base-url" />
+
+      <label for="url-mode">Format Link</label>
+      <select id="url-mode">
+        <option value="path">Clean Path — domain.com/Nama-Tamu (Vercel / Cloudflare / Netlify)</option>
+        <option value="query">Query Parameter — domain.com/?to=Nama%20Tamu (Semua Hosting termasuk GitHub Pages)</option>
+      </select>
+
+      <label for="guest-list">Daftar Nama Tamu (1 baris = 1 nama)</label>
+      <textarea id="guest-list" rows="5" placeholder="Contoh:&#10;Sigit&#10;Bpk. Ahmad &amp; Keluarga&#10;Teh Rina"></textarea>
+
+      <button type="button" id="generate-btn" class="btn">Buat Daftar Link</button>
+      <p class="status" id="copy-status" aria-live="polite"></p>
+    </div>
+
+    <div id="results"></div>
+  </div>
+
+  <script>
+    (function () {
+      const baseUrlInput = document.getElementById("base-url");
+      const urlModeSelect = document.getElementById("url-mode");
+      const guestListInput = document.getElementById("guest-list");
+      const generateBtn = document.getElementById("generate-btn");
+      const resultsEl = document.getElementById("results");
+      const statusEl = document.getElementById("copy-status");
+
+      baseUrlInput.value = window.location.origin;
+
+      function buildUrl(base, name, mode) {
+        const cleanBase = base.replace(/\/+$/, "");
+        if (mode === "query") {
+          return `${cleanBase}/?to=${encodeURIComponent(name)}`;
+        }
+        const slug = name.trim().replace(/\s+/g, "-");
+        return `${cleanBase}/${encodeURIComponent(slug)}`;
+      }
+
+      function buildWhatsAppText(name, url) {
+        return (
+          `Assalamu'alaikum Wr. Wb.\n\n` +
+          `Kepada Yth. *${name}*,\n\n` +
+          `Dengan memohon rahmat dan ridho Allah SWT, kami bermaksud mengundang Bapak/Ibu/Saudara/i untuk menghadiri acara pernikahan kami:\n\n` +
+          `*Umu Huzaemah & M. Romdon Ismail*\n` +
+          `Hari/Tanggal: Minggu, 27 Desember 2026\n` +
+          `Tempat: Kediaman Bapak Jumali (Pahauran RT 04 RW 07, Sindangsari, Banjarsari)\n\n` +
+          `Buka undangan digital:\n${url}\n\n` +
+          `Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.\n\n` +
+          `Wassalamu'alaikum Wr. Wb.`
+        );
+      }
+
+      function copyText(text, label) {
+        navigator.clipboard.writeText(text).then(() => {
+          statusEl.textContent = `${label} berhasil disalin!`;
+          setTimeout(() => { statusEl.textContent = ""; }, 2500);
+        });
+      }
+
+      function render() {
+        const base = baseUrlInput.value.trim() || window.location.origin;
+        const mode = urlModeSelect.value;
+        const names = guestListInput.value
+          .split(/\r?\n/)
+          .map((s) => s.trim())
+          .filter(Boolean);
+
+        resultsEl.textContent = "";
+
+        names.forEach((name) => {
+          const url = buildUrl(base, name, mode);
+          const waText = buildWhatsAppText(name, url);
+
+          const card = document.createElement("div");
+          card.className = "result-item";
+
+          const head = document.createElement("div");
+          head.className = "result-head";
+          const title = document.createElement("strong");
+          title.textContent = name;
+          head.appendChild(title);
+
+          const urlEl = document.createElement("p");
+          urlEl.className = "result-url";
+          urlEl.textContent = url;
+
+          const actions = document.createElement("div");
+          actions.className = "actions";
+
+          const copyUrlBtn = document.createElement("button");
+          copyUrlBtn.type = "button";
+          copyUrlBtn.className = "btn btn-outline";
+          copyUrlBtn.textContent = "Salin Link";
+          copyUrlBtn.addEventListener("click", () => copyText(url, `Link untuk ${name}`));
+
+          const copyWaBtn = document.createElement("button");
+          copyWaBtn.type = "button";
+          copyWaBtn.className = "btn";
+          copyWaBtn.textContent = "Salin Pesan WA";
+          copyWaBtn.addEventListener("click", () => copyText(waText, `Pesan WhatsApp untuk ${name}`));
+
+          const openLink = document.createElement("a");
+          openLink.className = "btn btn-outline";
+          openLink.href = url;
+          openLink.target = "_blank";
+          openLink.rel = "noopener noreferrer";
+          openLink.textContent = "Preview";
+
+          actions.appendChild(copyUrlBtn);
+          actions.appendChild(copyWaBtn);
+          actions.appendChild(openLink);
+
+          card.appendChild(head);
+          card.appendChild(urlEl);
+          card.appendChild(actions);
+          resultsEl.appendChild(card);
+        });
+      }
+
+      generateBtn.addEventListener("click", render);
+    })();
+  </script>
+</body>
+</html>
