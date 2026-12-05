@@ -27,12 +27,17 @@
     let rawName = queryName;
 
     if (!rawName) {
-      const path = window.location.pathname.replace(/^\/+|\/+$/g, "");
       const ignored = new Set(["", "index.html", "generator.html", "404.html", "mempelcewe.jpeg", "mempelcowo.jpeg", "beautiful-in-white.mp3"]);
-      if (path && !ignored.has(path.toLowerCase())) {
-        // Ambil segmen terakhir bila berada di subfolder
-        const segments = path.split("/").filter(Boolean);
-        rawName = segments[segments.length - 1];
+      let segments = window.location.pathname.replace(/^\/+|\/+$/g, "").split("/").filter(Boolean);
+
+      // Abaikan prefix nama repo GitHub Pages (/theweeding/...)
+      if (segments.length && segments[0].toLowerCase() === "theweeding") {
+        segments = segments.slice(1);
+      }
+
+      const filtered = segments.filter((seg) => !ignored.has(seg.toLowerCase()));
+      if (filtered.length) {
+        rawName = filtered.join(" ");
       }
     }
 

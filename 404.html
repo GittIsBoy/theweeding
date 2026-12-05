@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>Membuka Undangan...</title>
+  <script>
+    (function () {
+      var l = window.location;
+      var segments = l.pathname.replace(/^\/+|\/+$/g, "").split("/").filter(Boolean);
+      var isGhRepo = l.hostname.endsWith("github.io") && segments[0] && segments[0].toLowerCase() === "theweeding";
+
+      if (isGhRepo) {
+        var repoBase = "/" + segments[0] + "/";
+        var guestGh = segments.slice(1).join(" ");
+        l.replace(l.origin + repoBase + (guestGh ? "?to=" + encodeURIComponent(guestGh) : ""));
+      } else {
+        var guestRoot = segments.join(" ");
+        l.replace(l.origin + "/" + (guestRoot ? "?to=" + encodeURIComponent(guestRoot) : ""));
+      }
+    })();
+  </script>
+</head>
+<body></body>
+</html>
