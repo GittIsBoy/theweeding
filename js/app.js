@@ -376,6 +376,49 @@
   }
 
   /**
+   * Tombol salin nomor rekening / e-wallet Wedding Gift.
+   */
+  function initGiftCopy() {
+    const buttons = document.querySelectorAll(".copy-gift-btn");
+    if (!buttons.length) return;
+
+    buttons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const value = btn.getAttribute("data-copy");
+        if (!value) return;
+
+        const onCopied = () => showToast(`Nomor DANA ${value} berhasil disalin!`);
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(value).then(onCopied).catch(() => {
+            fallbackCopy(value);
+            onCopied();
+          });
+        } else {
+          fallbackCopy(value);
+          onCopied();
+        }
+      });
+    });
+  }
+
+  function fallbackCopy(text) {
+    const tmp = document.createElement("textarea");
+    tmp.value = text;
+    tmp.setAttribute("readonly", "");
+    tmp.style.position = "fixed";
+    tmp.style.opacity = "0";
+    document.body.appendChild(tmp);
+    tmp.select();
+    try {
+      document.execCommand("copy");
+    } catch (_err) {
+      // Abaikan bila tidak didukung
+    }
+    document.body.removeChild(tmp);
+  }
+
+  /**
    * Inisialisasi utama saat DOM siap.
    */
   document.addEventListener("DOMContentLoaded", () => {
@@ -390,6 +433,7 @@
     initCalendarLink();
     initRevealObserver();
     initWishes(guestName);
+    initGiftCopy();
 
     const player = createAmbientPlayer();
     const openBtn = document.getElementById("open-invitation-btn");
